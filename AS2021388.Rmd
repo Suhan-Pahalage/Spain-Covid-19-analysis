@@ -1,0 +1,429 @@
+---
+title: "COVID-19 Pandemic in the Kingdom of Spain"
+author: "Suhan Pahalage AS2021388"
+output: html_document
+---
+  <!---------------introduction part of document------------------------->
+
+## **Introduction about Spain**
+
+ Spain, officially known as the Kingdom of Spain, is located in southwestern Europe, with parts of its territory extending into the Atlantic Ocean, the Mediterranean Sea, and Africa. It is the biggest country in Southern Europe and ranks as the fourth-most populous member of the European Union. Spain occupies most of the Iberian Peninsula and includes the Canary Islands in the Atlantic, the Balearic Islands in the Mediterranean, and the autonomous cities of Ceuta and Melilla in Africa. To the north, Spain shares borders with France, Andorra, and the Bay of Biscay; to the east and south, it is flanked by the Mediterranean Sea and Gibraltar; and to the west, it is bordered by Portugal and the Atlantic Ocean. Madrid, the capital and largest city, is complemented by other significant urban centers such as Barcelona, Valencia, and Zaragoza.
+
+
+#### **The placement of Spain**
+
+Spain spans 505,992 km² (195,365 sq mi), making it the fifty-first largest country globally and the fourth largest in Europe, slightly smaller than France by 47,000 km² (18,000 sq mi). The country's highest point is Mount Teide on Tenerife, rising to 3,715 meters (12,188 feet) and ranking as the world's third-largest volcano from its base. Spain's territories extend across both Europe and Africa, marking it as a transcontinental nation.
+
+Geographically, Spain is located between latitudes 27° and 44° N, and longitudes 19° W and 5° E. The border with Portugal, stretching 1,214 km (754 mi), is the longest continuous border in the European Union.
+
+
+#### **Economy of Spain**
+
+Spain's mixed capitalist economy ranks as the 15th largest in the world and the 4th largest within the European Union and the eurozone. The administration of former Prime Minister José María Aznar successfully navigated Spain into the group of countries adopting the euro in 1999. As of July 2024, the unemployment rate was 11.27%, with youth unemployment notably high at 26.5% in April 2024, compared to EU standards. Spain's economy faces persistent challenges, including a substantial informal sector and an education system that the OECD rates among the weakest in developed nations, alongside the United States.
+
+
+#### **Culture of Spain**
+
+Spain is a prominent Western nation and one of the leading Latin countries in Europe, recognized as a cultural superpower. The Catholic Church has significantly influenced Spanish culture, deeply impacting the nation's formation and identity. The country's art, architecture, cuisine, and music have been molded by various foreign influences and its Mediterranean climate and geography. The extensive colonial period helped spread the Spanish language and culture globally, while Spain also integrated the cultural and commercial contributions from its vast and diverse empire.
+
+<!-- load necessary libraries --------------------------------------------->
+
+```{r library,echo=FALSE,warning=FALSE,message=FALSE} 
+
+library(coronavirus)
+library(dplyr)
+library(ggplot2)
+library(lubridate)
+library(skimr)
+library(ggmap)
+library(readxl)
+library(tibble)
+library(magrittr)
+library(tidyverse)
+
+```
+ 
+ <!--  data cleaning---------------------------------------------------- -->
+ 
+```{r data, include=FALSE,warning=FALSE,message=FALSE,  paged.print=FALSE , results=FALSE}
+ 
+spain_data <- coronavirus %>% filter(country == "Spain")
+ 
+# Extract the 'date', 'type', and 'cases' columns and convert to tibble
+data_tibble <- spain_data %>%
+  select(date, type, cases) %>%
+  mutate(date = ymd(date))  # Convert date column to Date type
+
+# Define acceptable values for the 'type' column
+acceptable_types <- c("confirmed", "death", "recovery")
+
+# Check for missing or inappropriate 'date' values
+invalid_dates <- data_tibble %>%
+  filter(is.na(date))
+
+# Check for missing or inappropriate 'type' values
+invalid_types <- data_tibble %>%
+  filter(is.na(type) | type == "" | !(type %in% acceptable_types))
+
+# Check for invalid 'cases' values and set them to zero
+data_tibble <- data_tibble %>%
+  mutate(cases = ifelse(is.na(cases) | !is.numeric(cases) | cases < 0, 0, cases))
+
+# Print the cleaned data and identified invalid cases
+cat("Cleaned Data:\n")
+print(data_tibble)
+
+cat("\nRows with invalid 'date' values:\n")
+print(invalid_dates)
+
+cat("\nRows with invalid 'type' values:\n")
+print(invalid_types)
+
+```
+## **COVID-19 pandemic in Spain**
+
+The COVID-19 pandemic in Algeria is part of the worldwide pandemic of coronavirus disease 2019 (COVID-19) caused by severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2).The virus was initially detected in Spain on January 31, 2020, when a German tourist in La Gomera, Canary Islands, tested positive for SARS-CoV-2. Subsequent genetic analysis revealed that at least 15 different strains of the virus had entered the country, leading to community transmission by mid-February. By March 13, COVID-19 cases had been reported in all 50 provinces of Spain.
+
+
+## **Exploratory Data Analysis**
+
+### **Structure of Data**
+##### **Daily summary of the Coronavirus (COVID-19) cases by state/province.**
+
+#### **Format**
+A data frame with 7 variables.
+
+**date :**
+Date in YYYY-MM-DD format.
+
+**province :**
+Name of province/state, for countries where data is provided split across multiple provinces/states.
+
+**country :**
+Name of country/region.
+
+**lat :**
+Latitude of center of geographic region, defined as either country or, if available, province.
+
+**long :**
+Longitude of center of geographic region, defined as either country or, if available, province.
+
+**type :**
+An indicator for the type of cases (confirmed, death, recovered).
+
+**cases :**
+Number of cases on given date.
+
+**uid :**
+Country code
+
+**iso2 :**
+Officially assigned country code identifiers with two-letter
+
+**iso3 :**
+Officially assigned country code identifiers with three-letter
+
+**code3 :**
+UN country code
+
+**combined_key :**
+Country and province (if applicable)
+
+**population :**
+Country or province population
+
+**continent_name :**
+Continent name
+
+**continent_code :**
+Continent code
+
+##### **Details :**
+The dataset contains the daily summary of Coronavirus cases (confirmed, death, and recovered), by state/province.
+
+##### **Source:**
+Johns Hopkins University Center for Systems Science and Engineering (JHU CCSE) Coronavirus website.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+<!----------------------------- data analysis part --------------------->
+
+#### **Summary about the Filtered Spain Corona Dataset**
+```{r summ,echo=FALSE, message=FALSE,warning=FALSE}
+
+summary(spain_data)
+
+```
+
+
+
+This is the summary about filtered data set Spain from the 'coronavirus' data set. 
+So can see in cases column there minus values here. Cases cannot be minus. That is error. So, we do some manipulation to avoid this error. 
+The data set has data from 2020-01-22 to 2023-03-09. According to the above summary we can see the mean number of cases are  4095 . The maximum number of cases are 372766.
+
+
+
+```{r sum,echo=FALSE, message=FALSE,warning=FALSE}
+summary(data_tibble)
+
+```
+This is the data after we cleaned it. Now the minimum number of cases is 0. According to this summary, the mean number of cases is 4,120, and the maximum number of cases is 372,766.
+ 
+ 
+#### **Confirmed Corona Cases in Spain**
+
+ <center>
+```{r,echo=FALSE, message=FALSE, warning=FALSE}
+
+ # Function to generate summary and plot for Spain
+generate_summary_and_plot <- function(data, case_type,plot_color,plot_title, y_label) { 
+  
+  filtered_data <- data %>% filter(type == case_type) # Filter data based on type for Spain
+  
+  print(summary(filtered_data))  # Print summary statistics
+  
+  # Generate and save plot
+  p <- ggplot(filtered_data, aes(x = date, y = cases)) +
+    geom_path(size = 1, colour = plot_color) +
+    labs(x = "Dates", y = y_label, title = plot_title)
+  
+  print(p)
+}
+ generate_summary_and_plot(data_tibble, "confirmed", "maroon2", "Confirmed cases in Spain based on Dates", "Confirmed cases")
+ 
+```
+
+</center>
+
+In the above plot, we can see that the maximum number of confirmed cases occurred in 2022. Between 2020 and 2022, we observe patterns of increase and decrease. We set negative cases in the dataset to zero values. When we consider the summary data, we see that the mean number of confirmed cases is 12,123, and the maximum number of cases is 372,766.
+
+#### **Death Corona Cases in Algeria**
+
+<center>
+
+```{r,echo=FALSE, message=FALSE, warning=FALSE }
+  generate_summary_and_plot(data_tibble, "death", "cyan4", "Death cases in Spain", "Death cases")
+
+```
+</center>
+In the above figure, we can see that there was a maximum number of death cases in 2021. In 2022, there is an ups and downs  in the death cases due to COVID-19,But it is less compare with 2021. When we consider the summary data of deaths, the mean number of deaths is 106, and the maximum number of deaths is 1,623. 
+
+
+#### **Recovery Corona Cases in Algeria**
+
+<center>
+
+```{r,echo=FALSE, message=FALSE, warning=FALSE }
+#recovery corona cases
+ generate_summary_and_plot(data_tibble, "recovery", "blue", "Recovery cases in Spain", "Recovery cases")
+
+```
+</center>
+In the above figure, we can see that the maximum number of recovery cases occurred in 2020. After mid-2020, recovery cases drop to zero. We set negative cases in the dataset to zero values. According to the summary, the mean number of recovery cases is 131, and the maximum number of recovery cases is 6,399.
+
+
+#### **All Confirmed, Recovery and Death cases**
+
+<center>
+
+```{r ,echo=FALSE, message=FALSE, warning=FALSE, paged.print=FALSE, results=FALSE}
+ 
+ggplot(data_tibble, aes(date, cases, col=cases)) + geom_path(size=0.5) + facet_grid(rows = vars(type)) +
+  labs(title = "Confirmed, Death and Recovered cases in Spain")
+
+```
+According to the this figure we can see the death are very lover than confirmed and recovery cases. That is good thing. In 25th of January,2022 have the maximum Confirmed cases.
+
+
+
+<center>
+```{r,echo=FALSE, message=FALSE, warning=FALSE, paged.print=FALSE}
+#plot_ly(algeria_corona_new, x=~ date ,y= ~cases ,color = ~type, colors = "Dark2")
+
+```
+#### **Active Cases In Algeria**
+
+<center>
+
+```{r,echo=FALSE,message=FALSE, warning=FALSE, paged.print=FALSE}
+##active cases
+spain_data <- coronavirus %>% filter(country == "Spain")
+
+# Replace negative cases with zero
+data <- spain_data %>%
+  mutate(cases = ifelse(cases < 0, 0, cases))
+
+# Filter data for Spain
+data_spain <- data %>% filter(country == "Spain")
+
+# Summarize and calculate active cases and cumulative totals
+spain_active_cases <- data_spain %>%
+  group_by(type, date) %>%
+  summarise(total_cases = sum(cases)) %>%
+  pivot_wider(names_from = type, values_from = total_cases, values_fill = list(total_cases = 0)) %>%
+  arrange(date) %>%
+  mutate(active = confirmed - death - recovery) %>%
+  mutate(total_active_cases = cumsum(active),
+         total_recovered_cases = cumsum(recovery),
+         total_death_cases = cumsum(death))
+
+# Plot active cases
+ggplot(spain_active_cases, aes(x = date, y = total_active_cases)) + 
+  geom_line(size = 1, colour = "green4") + 
+  labs(title = "Active COVID-19 Cases in Spain",
+       x = "Dates", 
+       y = "Number of Active Cases") +
+  theme_minimal()
+
+```
+
+<center>
+
+```{r,echo=FALSE,message=FALSE, warning=FALSE, paged.print=FALSE}
+ggplot(spain_active_cases, aes(x = date, y = total_active_cases)) + 
+  geom_area(fill = "green1", alpha = 0.5) + 
+  labs(title = "Active COVID-19 Cases in Spain",
+       x = "Dates", 
+       y = "Number of Active Cases") +
+  theme_minimal()
+
+ 
+```
+
+According to the above figure, we can conclude that 2023 has maximum Active cases.
+
+#### **Comparison - Confirmed Corona cases with France, Portugal,Andorra and Morocco**
+
+<center>
+```{r confirmed,echo=FALSE,message=FALSE, warning=FALSE, paged.print=FALSE}
+##comparison
+data <- coronavirus%>%
+  mutate(cases = ifelse(cases < 0, 0, cases))
+
+# Filter data for the countries of interest and confirmed cases only
+countries_of_interest <- c("Spain", "Portugal", "Morocco", "France", "Andorra")
+data_filtered <- data %>%
+  filter(country %in% countries_of_interest, type == "confirmed")
+
+# Plot confirmed cases for all countries
+ggplot(data_filtered, aes(x = date, y = cases, col = country)) + 
+  geom_line(size = 0.2) + 
+  labs(title = "Confirmed COVID-19 Cases in Spain, Portugal, Morocco, France, and Andorra",
+       x = "Dates", 
+       y = "Number of Confirmed Cases") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ print("According to the Above Figure, we can say that France has the   highest confirmed corona cases. As well as Andorra has the lowest confirmed corona cases.")
+
+
+# Plot confirmed cases with smoothed lines for all countries
+ggplot(data_filtered, aes(x = date, y = cases, col = country)) + 
+ geom_smooth(method = "loess",span =0.1) + 
+ labs(title = "Smoothed Confirmed COVID-19 Cases in Spain, Portugal,Morocco,
+      France, and Andorra",
+      x = "Dates", 
+      y = "Number of Confirmed Cases") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+```
+
+
+The graph shows that COVID-19 did not affect the regions in a single wave. 
+There were multiple waves, likely corresponding to different variants of the virus and changes in public health policies.
+
+
+#### **Comparison - Death Corona cases with France, Portugal,Andorra and Morocco**
+```{r death,echo=FALSE,message=FALSE, warning=FALSE, paged.print=FALSE}
+
+#dotplot
+countries_of_interest <- c("Spain", "Portugal", "Morocco", "France", "Andorra")
+data_filtered1 <- data %>%
+  filter(country %in% countries_of_interest, type == "death")
+
+ggplot(data_filtered1, aes(x = date, y = cases, col = country)) + 
+  geom_point(alpha = 1) + 
+  labs(title = "COVID-19 Deaths in Spain, Portugal, Morocco, France, and Andorra",
+       x = "Dates", 
+       y = "Number of Deaths") + scale_color_manual(values = c("Spain" = "darkorange", "Portugal" = "dodgerblue", "Morocco" = "forestgreen", "France" = "deeppink", "Andorra" = "purple")) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+data <- coronavirus%>%
+  mutate(cases = ifelse(cases < 0, 0, cases))
+
+countries_of_interest <- c("Spain", "Portugal", "Morocco", "France", "Andorra")
+
+# Filter the dataset for the selected countries and type 'death'
+data_filtered2 <- data %>%
+  filter(country %in% countries_of_interest, type == "death")
+
+# Create the plot
+ggplot(data_filtered, aes(x = date, y = cases, col = country)) + 
+  geom_path(size = 0.5) + 
+  labs(title = "COVID-19 Death Cases in Spain, Portugal, Morocco, France, and Andorra",
+       x = "Date", 
+       y = "Number of Deaths") + scale_color_manual(values = c("Spain" = "darkorange", "Portugal" = "dodgerblue", "Morocco" = "forestgreen", "France" = "deeppink", "Andorra" = "purple")) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+```
+According to the Figure, we can say that France has the highest death corona cases. As well as Andorra has the lowest death corona cases. 
+
+
+#### **Comparison - Recovery Corona cases with France, Portugal,Andorra and Morocco**
+
+```{r recovery,echo=FALSE,message=FALSE, warning=FALSE, paged.print=FALSE}
+# Define the countries of interest
+countries_of_interest <- c("Spain", "Portugal", "Morocco", "France", "Andorra")
+
+# Filter the dataset for the selected countries and type 'recovered'
+data_filtered <- data %>%
+  filter(country %in% countries_of_interest, type == "recovery")
+
+# Use qplot to create the plot
+qplot(x = date, y = cases, data = data_filtered, colour = country, geom = "line") +
+  labs(title = "COVID-19 Recovered Cases in Spain, Portugal, Morocco, France, and Andorra",
+       x = "Date",
+       y = "Number of Recovered Cases") +scale_color_manual(values = c("Spain" = "red", "Portugal" = "blue", "Morocco" = "green", "France" = "purple", "Andorra" = "orange")) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggplot(data_filtered, aes(x = date, y = cases, col = country)) + 
+  geom_point(alpha = 1) + 
+  labs(title = "COVID-19 Recovered Cases in Spain , Portugal, Morocco, France, and Andorra",
+       x = "Date",
+       y = "Number of Recovered Cases") +
+  scale_color_manual(values = c("Spain" = "red", "Portugal" = "blue", "Morocco" = "green", "France" = "purple", "Andorra" = "orange"))+
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+```
+According to the Above two Figures, we can say that Portugal has the highest recovery corona cases. As well as Andorra has the lowest recovery corona cases.
+
+### *Conclusions and Discussion*
+ 
+In my data set, I found 13 negative values in the 'cases' variable. The province variable is already NA, so I had some limitations in the data set. In the 'recovery' type data for Spain, after 2020-05-18, all the data goes to zero. The reason behind this sudden data drop-off remains unclear,perhaps they simply didn't have the data.\
+
+Under my limitations I can say that when we compare no of deaths,confirmed cases and recovery cases no of confirmed cases are very higher than others.\
+
+ When we examine the number of deaths, confirmed cases, and recovered cases, the number of confirmed cases is significantly higher than the others. \
+
+Analyzing the number of confirmed COVID-19 cases in Spain, Portugal, Morocco, France, and Andorra, we find that France has the highest number of cases while Andorra has the lowest. The "Smoothed Confirmed COVID-19 Cases in Spain, Portugal, Morocco, France, and Andorra" graph shows that COVID-19 did not affect these regions in a single wave. There were multiple waves, likely corresponding to different variants of the virus and changes in public health policies. Any sudden drops to zero could indicate changes or interruptions in data reporting rather than actual case numbers. \
+
+Regarding the death cases due to COVID-19 among France, Portugal, Andorra, and Morocco, France has the highest number of deaths, while Andorra has the lowest. \
+
+When evaluating recovered COVID-19 cases among France, Portugal, Andorra, and Morocco, Portugal has the highest number of recoveries, while Andorra has the lowest. \
+
+Considering confirmed cases, deaths, and recovered cases, Andorra has the lowest values. This is likely due to its smaller population. \
+
+
+#### **References**
+
+https://en.wikipedia.org/wiki/Spain  \
+https://en.wikipedia.org/wiki/COVID-19_pandemic_in_Spain
+
+
+ 
