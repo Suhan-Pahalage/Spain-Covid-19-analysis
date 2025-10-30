@@ -229,7 +229,7 @@ In the above figure, we can see that the maximum number of recovery cases occurr
 
 ```{r ,echo=FALSE, message=FALSE, warning=FALSE, paged.print=FALSE, results=FALSE}
  
-ggplot(data_tibble, aes(date, cases, col=cases)) + geom_path(size=0.5) + facet_grid(rows = vars(type)) +
+ggplot(data_tibble, aes(date, cases, col=cases)) + geom_path(size=0.5) + facet_grid(rows = vars(type), scales = "free_y") +
   labs(title = "Confirmed, Death and Recovered cases in Spain")
 
 ```
